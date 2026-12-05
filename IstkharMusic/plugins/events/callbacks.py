@@ -12,6 +12,7 @@ from functools import wraps
 from pyrogram import filters, types
 from pyrogram.errors import FloodWait, QueryIdInvalid
 
+from IstkharMusic.helpers._btn import blue, green
 from IstkharMusic import tune, app, config, db, lang, logger, queue, tg, yt
 from IstkharMusic.helpers import admin_check, buttons, can_manage_vc
 from IstkharMusic.helpers._helpui import SECTIONS, index_text, section_text
@@ -112,13 +113,13 @@ async def _controls(_, query: types.CallbackQuery):
     if action == "autoplay":
         new_state = not await db.get_autoplay(chat_id)
         await db.set_autoplay(chat_id, new_state)
-        label = "🔁 Aᴜᴛᴏᴘʟᴀʏ: ᴏɴ ✅" if new_state else "🔁 Aᴜᴛᴏᴘʟᴀʏ: ᴏꜰꜰ"
+        label = "🔁 ᴀᴜᴛᴏᴘʟᴀʏ: ᴏɴ ✅" if new_state else "🔁 ᴀᴜᴛᴏᴘʟᴀʏ: ᴏꜰꜰ"
         rows = []
         for row in (query.message.reply_markup.inline_keyboard if query.message.reply_markup else []):
             new_row = []
             for b in row:
                 if b.callback_data and b.callback_data.startswith("controls autoplay"):
-                    b = types.InlineKeyboardButton(text=label, callback_data=b.callback_data)
+                    b = blue(label, callback_data=b.callback_data)
                 new_row.append(b)
             rows.append(new_row)
         await query.answer("Aᴜᴛᴏᴘʟᴀʏ ON ✅" if new_state else "Aᴜᴛᴏᴘʟᴀʏ OFF")
