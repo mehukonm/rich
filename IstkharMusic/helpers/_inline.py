@@ -12,7 +12,8 @@ from IstkharMusic import app, config, db, lang
 
 
 
-from IstkharMusic.helpers._helpui import INDEX_PAGES, SECTION_PAGE, sc
+from IstkharMusic.helpers._btn import blue, green
+from IstkharMusic.helpers._helpui import INDEX_PAGES, SECTION_PAGE
 
 
 class Inline:
@@ -21,31 +22,17 @@ class Inline:
         self.ikb = types.InlineKeyboardButton
 
     def gb(self, **kw) -> types.InlineKeyboardButton:
-        """Normal button (koi color nahi)."""
-        return self.ikb(**kw)
-
-    # ---- Hindi/Shivi bot jaisa random-colour play panel ---------------------
-    @staticmethod
-    def _styles() -> list:
-        names = ("PRIMARY", "SUCCESS", "DANGER")
-        style_enum = getattr(enums, "ButtonStyle", None)
-        if not style_enum:
-            return []
-        return [getattr(style_enum, n) for n in names if hasattr(style_enum, n)]
+        """Green (rich) button."""
+        text = kw.pop("text")
+        return green(text, **kw)
 
     def _rand_style(self):
-        """Har baar naya random colour (blue / green / red). Purani library me None."""
-        styles = self._styles()
-        return random.choice(styles) if styles else None
+        """Ab koi random colour nahi - sab buttons green."""
+        return None
 
     def cb(self, text: str, style=None, **kw) -> types.InlineKeyboardButton:
-        """Coloured button. Library 'style' na samjhe to normal button bana deta hai."""
-        if style is not None:
-            try:
-                return self.ikb(text=text, style=style, **kw)
-            except TypeError:
-                pass
-        return self.ikb(text=text, **kw)
+        """Play panel ka blue button (style argument ignore hota hai)."""
+        return blue(text, **kw)
 
     @staticmethod
     def progress_bar(played: int, duration: int, size: int = 12) -> str:
@@ -55,7 +42,7 @@ class Inline:
         return "─" * pos + "▷" + "─" * (size - 1 - pos)
 
     def cancel_dl(self, text) -> types.InlineKeyboardMarkup:
-        return self.ikm([[self.ikb(text=text, callback_data=f"cancel_dl")]])
+        return self.ikm([[self.gb(text=text, callback_data=f"cancel_dl")]])
 
     def controls(
         self,
@@ -70,6 +57,7 @@ class Inline:
 
             [ 00:42 ───▷───────── 03:30 ]
             [ ▷ ][ II ][ ➕ ][ ‣‣I ][ ▢ ]
+            [   🔁 ᴀᴜᴛᴏᴘʟᴀʏ: ᴏɴ/ᴏꜰꜰ   ]
             [        • ᴄʟᴏsє •        ]
         """
         style = self._rand_style()
@@ -96,6 +84,16 @@ class Inline:
                     self.cb("▢", style, callback_data=f"controls stop {chat_id}"),
                 ]
             )
+            on = db.autoplay_state.get(chat_id, False)
+            keyboard.append(
+                [
+                    self.cb(
+                        "🔁 ᴀᴜᴛᴏᴘʟᴀʏ: ᴏɴ ✅" if on else "🔁 ᴀᴜᴛᴏᴘʟᴀʏ: ᴏꜰꜰ",
+                        style,
+                        callback_data=f"controls autoplay {chat_id}",
+                    )
+                ]
+            )
             keyboard.append(
                 [self.cb("• ᴄʟᴏsє •", style, callback_data=f"controls close {chat_id}")]
             )
@@ -108,27 +106,27 @@ class Inline:
         back=False -> Command Index grid ka page 1 ya 2."""
         if back:
             to = "help_page2" if SECTION_PAGE.get(section) == 2 else "help_main"
-            return self.ikm([[self.gb(text=sc("‹ Back to index"), callback_data=to)]])
+            return self.ikm([[self.gb(text="‹ BACK TO INDEX", callback_data=to)]])
         page = 2 if page == 2 else 1
         rows = [
-            [self.gb(text=sc(label), callback_data=f"help_{key}") for key, label in row]
+            [self.gb(text=label, callback_data=f"help_{key}") for key, label in row]
             for row in INDEX_PAGES[page - 1]
         ]
         if page == 1:
-            rows.append([self.gb(text=sc("Next ›"), callback_data="help_page2")])
-            rows.append([self.gb(text=sc("‹ Back"), callback_data="start")])
+            rows.append([self.gb(text="NEXT ›", callback_data="help_page2")])
+            rows.append([self.gb(text="‹ BACK", callback_data="start")])
         else:
-            rows.append([self.gb(text=sc("‹ Prev"), callback_data="help_main")])
+            rows.append([self.gb(text="‹ PREV", callback_data="help_main")])
         return self.ikm(rows)
 
     def ping_markup(self, text: str) -> types.InlineKeyboardMarkup:
         return self.ikm([
             [
-                self.ikb(text="📢 " + sc("Channel"), url=config.SUPPORT_CHANNEL),
-                self.ikb(text="🆘 " + sc("Support"), url=config.SUPPORT_CHAT),
+                self.gb(text="📢 Channel", url=config.SUPPORT_CHANNEL),
+                self.gb(text="🆘 Support", url=config.SUPPORT_CHAT),
             ],
             [
-                self.ikb(text="➕ " + sc("Add me to your group"), url=f"https://t.me/{app.username}?startgroup=true"),
+                self.gb(text="➕ Add Me to Your Group", url=f"https://t.me/{app.username}?startgroup=true"),
             ]
         ])
 
@@ -155,8 +153,8 @@ class Inline:
     ) -> types.InlineKeyboardMarkup:
         _action = "pause" if playing else "resume"
         return self.ikm(
-            [[self.ikb(
-                text=_text, callback_data=f"controls {_action} {chat_id} q")]]
+            [[self.cb(
+                _text, callback_data=f"controls {_action} {chat_id} q")]]
         )
 
     def settings_markup(
@@ -165,12 +163,12 @@ class Inline:
         return self.ikm(
             [
                 [
-                    self.ikb(
+                    self.gb(
                         text=lang["play_mode"] + " ➜",
                         callback_data=f"controls status {chat_id}",
                     ),
-                    self.ikb(
-                        text=("✅ " + sc("On")) if admin_only else ("❌ " + sc("Off")),
+                    self.gb(
+                        text="✅ ON" if admin_only else "❌ OFF",
                         callback_data="playmode",
                     ),
                 ],
@@ -181,27 +179,27 @@ class Inline:
         self, lang: dict = None, private: bool = False
     ) -> types.InlineKeyboardMarkup:
         rows = [
-            [self.gb(text="＋ " + sc("Add to group"),
+            [self.gb(text="+ Add to Group",
                      url=f"https://t.me/{app.username}?startgroup=true")],
-            [self.gb(text="⌘ " + sc("Help & commands"), callback_data="help")],
+            [self.gb(text="⌘ ❓ help & Commands", callback_data="help")],
         ]
         link_row = []
         if config.SUPPORT_CHAT:
-            link_row.append(self.gb(text="💬 " + sc("Support"), url=config.SUPPORT_CHAT))
+            link_row.append(self.gb(text="💬 Support", url=config.SUPPORT_CHAT))
         if config.SUPPORT_CHANNEL:
-            link_row.append(self.gb(text="📣 " + sc("Updates"), url=config.SUPPORT_CHANNEL))
+            link_row.append(self.gb(text="📣 Updates", url=config.SUPPORT_CHANNEL))
         if link_row:
             rows.append(link_row)
         if config.DEV_LINK:
-            rows.append([self.gb(text="🧑‍💻 " + sc("Developer"), url=config.DEV_LINK)])
+            rows.append([self.gb(text="🧑‍💻 Developer", url=config.DEV_LINK)])
         return self.ikm(rows)
 
     def yt_key(self, link: str) -> types.InlineKeyboardMarkup:
         return self.ikm(
             [
                 [
-                    self.ikb(text="📋 " + sc("Copy link"), copy_text=link),
-                    self.ikb(text="▶️ " + sc("Open in YouTube"), url=link),
+                    self.gb(text="Copy Link", copy_text=link),
+                    self.gb(text="Open in Youtube", url=link),
                 ],
             ]
         )
