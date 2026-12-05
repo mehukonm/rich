@@ -1,4 +1,3 @@
-
 import itertools
 import math
 import os
@@ -99,8 +98,8 @@ class Thumbnail:
     def __init__(self):
         base = os.path.dirname(os.path.abspath(__file__))
         try:
-            self.title_font = ImageFont.truetype(os.path.join(base, "Raleway-Bold.ttf"), TITLE_SIZE)
-            self.time_font = ImageFont.truetype(os.path.join(base, "Inter-Light.ttf"), 23)
+            self.title_font = ImageFont.truetype(os.path.join(base, "Poppins-Bold.ttf"), TITLE_SIZE)
+            self.time_font = ImageFont.truetype(os.path.join(base, "Poppins-Medium.ttf"), 23)
         except OSError:
             self.title_font = self.time_font = ImageFont.load_default()
 
@@ -113,6 +112,7 @@ class Thumbnail:
 
     async def generate(self, song: Track, size=(W, H)) -> str:
         try:
+            os.makedirs("cache", exist_ok=True)
             thumb_url = getattr(song, "thumbnail", "")
             if not thumb_url:
                 if re.fullmatch(r"[A-Za-z0-9_-]{11}", song.id):
