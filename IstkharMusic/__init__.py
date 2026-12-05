@@ -93,10 +93,6 @@ yt = YouTube()
 spotify = Spotify()
 applemusic = AppleMusic()
 
-# Initialize preload manager for background track downloading
-from IstkharMusic.core.preload import PreloadManager
-preload = PreloadManager()
-
 # Initialize queue manager
 from IstkharMusic.helpers import Queue
 queue = Queue()
@@ -126,3 +122,4 @@ async def stop() -> None:
     await db.close()
 
     logger.info("✅ Bot stopped successfully.\n")
+    
