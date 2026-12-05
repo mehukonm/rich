@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/mehukonm/upu/stargazers">
+  <a href="https://github.com/mehukonm/rich">
     <img src="https://img.shields.io/github/stars/mehukonm/upu?style=for-the-badge" alt="Stars">
   </a>
   <a href="https://github.com/mehukonm/upu/network/members">
@@ -34,7 +34,7 @@
 Click any of the buttons below to deploy **IstkharMusic** on your preferred platform:
 
 <p align="center">
-  <a href="https://heroku.com/deploy?template=https://github.com/mehukonm/upu">
+  <a href="https://heroku.com/deploy?template=https://github.com/mehukonm/rich">
     <img src="https://img.shields.io/badge/Deploy%20to%20Heroku-430098?style=for-the-badge&logo=heroku&logoColor=white" alt="Deploy to Heroku" />
   </a>
   <a href="https://railway.app/new/template?template=https://github.com/mehukonm/upu">
