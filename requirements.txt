@@ -1,0 +1,13 @@
+aiohttp
+gTTS
+kurigram
+pillow
+psutil
+pymongo
+pytgcrypto
+py-tgcalls
+py-yt-search
+python-dotenv
+spotipy
+PyJWT[crypto]
+yt-dlp[default] @ git+https://github.com/yt-dlp/yt-dlp.git
