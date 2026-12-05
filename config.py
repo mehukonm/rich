@@ -50,7 +50,7 @@ class Config:
         self.THUMB_GEN: bool = self._str_to_bool(getenv("THUMB_GEN", "True"))
         self.VIDEO_MAX_HEIGHT: int = self._parse_video_height()
 
-        self.DEFAULT_THUMB: str =         self.DEFAULT_THUMB: str = getenv("DEFAULT_THUMB", "")
+        self.DEFAULT_THUMB: str = getenv("DEFAULT_THUMB", "https://n.uguu.se/FzOLVSlF.jpg")
         self.PING_IMG: str = getenv("PING_IMG", "https://files.catbox.moe/1o82ao.jpg")
         self.START_IMG: str = getenv("START_IMG", "https://n.uguu.se/FzOLVSlF.jpg")
 
