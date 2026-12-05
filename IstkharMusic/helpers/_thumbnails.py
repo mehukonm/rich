@@ -1,19 +1,7 @@
-# ==============================================================================
-# _thumbnails.py - Thumbnails
-# ==============================================================================
-# Generates the glowing "Now Playing" player card using PIL:
-#   - left  : song artwork in a rounded square with a glowing border
-#   - right : glass panel with title, progress bar, times and player buttons
-#   - behind: dark background with glowing silk waves
-#
-# The accent colour is picked at RANDOM for every new song (never the same colour
-# twice in a row). Fonts: HoneySalt (title) + Poppins (rest) - same as Shivi/Hindi bot.
-# Runs in a separate thread so it doesn't block the main asyncio loop.
-# ==============================================================================
 
+import itertools
 import math
 import os
-import random
 import re
 import asyncio
 import aiohttp
@@ -36,14 +24,7 @@ PALETTE = [
     ("pink",   (255, 52, 160)),
     ("gold",   (255, 196, 20)),
 ]
-_last_color = [-1]
-
-
-def _next_color_index() -> int:
-    """Random colour, but never the same as the previous song."""
-    choices = [i for i in range(len(PALETTE)) if i != _last_color[0]]
-    _last_color[0] = random.choice(choices)
-    return _last_color[0]
+_color_counter = itertools.count()
 
 # ---- layout (1280x720) --------------------------------------------------------
 CARD = (92, 106, 580, 594)            # left glowing card (outer)
@@ -118,8 +99,8 @@ class Thumbnail:
     def __init__(self):
         base = os.path.dirname(os.path.abspath(__file__))
         try:
-            self.title_font = ImageFont.truetype(os.path.join(base, "HoneySalt.ttf"), TITLE_SIZE + 6)
-            self.time_font = ImageFont.truetype(os.path.join(base, "Poppins-Medium.ttf"), 23)
+            self.title_font = ImageFont.truetype(os.path.join(base, "Raleway-Bold.ttf"), TITLE_SIZE)
+            self.time_font = ImageFont.truetype(os.path.join(base, "Inter-Light.ttf"), 23)
         except OSError:
             self.title_font = self.time_font = ImageFont.load_default()
 
@@ -139,8 +120,8 @@ class Thumbnail:
                 else:
                     return config.DEFAULT_THUMB
 
-            # har naye gaane ke liye random colour
-            idx = _next_color_index()
+            # har naye gaane ke liye agla colour
+            idx = next(_color_counter) % len(PALETTE)
 
             safe_id = re.sub(r'[^a-zA-Z0-9_-]', '_', song.id)[:40]
             temp = f"cache/temp_{safe_id}.jpg"
